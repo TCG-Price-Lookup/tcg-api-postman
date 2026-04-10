@@ -1,0 +1,171 @@
+{
+  "info": {
+    "name": "TCG Price Lookup API",
+    "description": "Live trading card prices for **Pokémon, Magic: The Gathering, Yu-Gi-Oh!, Disney Lorcana, One Piece TCG, Star Wars: Unlimited,** and **Flesh and Blood**.\n\nGet a free API key at https://tcgpricelookup.com/tcg-api\n\nThe collection ships with a `{{api_key}}` variable. Set it once at the collection level and every request authenticates automatically.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_postman_id": "tcg-price-lookup-api"
+  },
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      { "key": "key", "value": "X-API-Key", "type": "string" },
+      { "key": "value", "value": "{{api_key}}", "type": "string" },
+      { "key": "in", "value": "header", "type": "string" }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://api.tcgpricelookup.com/v1",
+      "type": "string",
+      "description": "Production base URL — leave as-is unless you're testing against a self-hosted instance."
+    },
+    {
+      "key": "api_key",
+      "value": "tlk_live_replace_me",
+      "type": "string",
+      "description": "Your API key from https://tcgpricelookup.com/tcg-api"
+    }
+  ],
+  "item": [
+    {
+      "name": "Cards",
+      "description": "Search and fetch trading cards across every supported TCG.",
+      "item": [
+        {
+          "name": "Search cards by name",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/cards/search?q=charizard&game=pokemon&limit=5",
+              "host": ["{{base_url}}"],
+              "path": ["cards", "search"],
+              "query": [
+                { "key": "q", "value": "charizard", "description": "Free-text search across card name, set name, and number" },
+                { "key": "game", "value": "pokemon", "description": "Optional: filter to one game (pokemon | mtg | yugioh | lorcana | onepiece | swu | fab | pokemon-jp)" },
+                { "key": "limit", "value": "5", "description": "Page size (1-100, default 20)" },
+                { "key": "offset", "value": "0", "description": "Pagination offset", "disabled": true },
+                { "key": "set", "value": "base-set", "description": "Optional set slug filter", "disabled": true }
+              ]
+            },
+            "description": "Search the catalogue by free-text query, optionally filtered to one game and/or one set."
+          },
+          "response": []
+        },
+        {
+          "name": "Search cards by batch IDs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/cards/search?ids=uuid1,uuid2,uuid3",
+              "host": ["{{base_url}}"],
+              "path": ["cards", "search"],
+              "query": [
+                { "key": "ids", "value": "uuid1,uuid2,uuid3", "description": "Comma-separated list of card UUIDs (max 20 per request)" }
+              ]
+            },
+            "description": "Batch fetch up to 20 cards by UUID. Larger lists must be chunked client-side — the official SDKs do this for you automatically."
+          },
+          "response": []
+        },
+        {
+          "name": "Get one card by UUID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/cards/:id",
+              "host": ["{{base_url}}"],
+              "path": ["cards", ":id"],
+              "variable": [
+                { "key": "id", "value": "019535a1-d5d0-7c12-a3e8-b7f4c6d8e9a2", "description": "Card UUID" }
+              ]
+            },
+            "description": "Fetch a single card with the full price block: every condition, every grader, every grade."
+          },
+          "response": []
+        },
+        {
+          "name": "Get card price history (Trader plan)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/cards/:id/history?period=30d",
+              "host": ["{{base_url}}"],
+              "path": ["cards", ":id", "history"],
+              "query": [
+                { "key": "period", "value": "30d", "description": "7d | 30d | 90d | 1y" }
+              ],
+              "variable": [
+                { "key": "id", "value": "019535a1-d5d0-7c12-a3e8-b7f4c6d8e9a2" }
+              ]
+            },
+            "description": "Daily price history for a card. **Requires the Trader plan or above.** Free-tier API keys receive HTTP 403."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Sets",
+      "item": [
+        {
+          "name": "List all sets",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/sets?limit=50",
+              "host": ["{{base_url}}"],
+              "path": ["sets"],
+              "query": [
+                { "key": "limit", "value": "50", "description": "Page size (1-200, default 50)" },
+                { "key": "offset", "value": "0", "disabled": true }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List sets for one game",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/sets?game=mtg&limit=50",
+              "host": ["{{base_url}}"],
+              "path": ["sets"],
+              "query": [
+                { "key": "game", "value": "mtg" },
+                { "key": "limit", "value": "50" }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Games",
+      "item": [
+        {
+          "name": "List all supported games",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/games",
+              "host": ["{{base_url}}"],
+              "path": ["games"]
+            },
+            "description": "Returns every supported trading card game with its slug and catalogue size."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
